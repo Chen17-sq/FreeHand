@@ -1376,7 +1376,8 @@ class Agent:
             plain = max(inp - cached - written, 0)          # input tokens neither read from nor written to the cache
             cost = (plain * float(rate.get("input", 0)) + cached * float(rate.get("cached_input", 0))
                     + written * float(rate.get("cache_write", rate.get("input", 0))) + out * float(rate.get("output", 0)))
-            has_cost = True
+            # Count known tokens toward the budget, but never journal a subtotal as the full cost.
+            has_cost = not missing
         elif isinstance(reported_cost, (int, float)):
             cost = float(reported_cost)
             has_cost = True
